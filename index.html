@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สถิติอ่านหนังสือของอิโน</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#061838" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="สถิติอ่านอิโน" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#040d1d',
+              900: '#081733',
+              850: '#0c2147',
+              800: '#102a59',
+              700: '#1a3f80',
+              600: '#2555a8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #030b1c;
+      background-image:
+        radial-gradient(circle at 18% 8%, rgba(14, 165, 233, 0.24) 0%, transparent 38%),
+        radial-gradient(circle at 82% 16%, rgba(56, 189, 248, 0.16) 0%, transparent 34%),
+        radial-gradient(circle at 50% 92%, rgba(37, 99, 235, 0.20) 0%, transparent 45%),
+        linear-gradient(rgba(56, 189, 248, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.055) 1px, transparent 1px),
+        linear-gradient(160deg, #061838 0%, #040f26 52%, #020814 100%);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px, 100% 100%;
+      background-attachment: fixed;
+      color: #eff6ff;
+      min-height: 100vh;
+      position: relative;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(56, 189, 248, 0.018) 0px,
+        rgba(56, 189, 248, 0.018) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      z-index: 0;
+    }
+    header, main {
+      position: relative;
+      z-index: 1;
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(10, 29, 64, 0.84), rgba(5, 16, 38, 0.88));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      box-shadow: 0 12px 32px rgba(2, 8, 23, 0.5), inset 0 1px 0 rgba(125, 211, 252, 0.14);
+    }
+    .glass-input {
+      background: rgba(5, 15, 36, 0.72);
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      color: #eff6ff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .glass-input:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+    }
+    .glass-input::placeholder {
+      color: rgba(147, 197, 253, 0.5);
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85) sepia(0.2) saturate(2) hue-rotate(180deg);
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, #06b6d4, #0284c7 45%, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 0 20px rgba(14, 165, 233, 0.55), inset 0 1px 0 rgba(224, 242, 254, 0.45);
+      border-color: rgba(125, 211, 252, 0.75);
+    }
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: rgba(8, 23, 51, 0.5);
+      border-radius: 999px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-sky-400/30 bg-[#041026]/85 backdrop-blur-xl shadow-[0_6px_28px_rgba(14,165,233,0.16)]">
+    <div class="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 shadow-lg shadow-blue-900/50">
+            <i data-lucide="book-open-check" class="h-5 w-5 text-white"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="truncate text-lg font-bold tracking-tight text-white sm:text-xl">สถิติอ่านหนังสือของอิโน</h1>
+            <p class="truncate text-xs text-blue-200/80">บันทึกการอ่านหนังสือและดูวิดีโอการสอน พร้อมกราฟแท่งสรุปผล</p>
+          </div>
+        </div>
+        <nav class="flex flex-wrap gap-2" aria-label="เมนูหลัก">
+          <button type="button" data-tab="dashboard" class="nav-btn active inline-flex items-center gap-2 rounded-xl border border-sky-300/25 bg-[#081c40]/75 px-4 py-2 text-base font-semibold text-blue-50 transition hover:border-sky-300/50 hover:bg-blue-800/70 sm:text-[17px]">
+            <i data-lucide="bar-chart-3" class="h-5 w-5 sm:h-[22px] sm:w-[22px]"></i>
+            <span>สถิติ</span>
+          </button>
+          <button type="button" data-tab="books" class="nav-btn inline-flex items-center gap-2 rounded-xl border border-sky-300/25 bg-[#081c40]/75 px-4 py-2 text-base font-semibold text-blue-50 transition hover:border-sky-300/50 hover:bg-blue-800/70 sm:text-[17px]">
+            <i data-lucide="book-text" class="h-5 w-5 sm:h-[22px] sm:w-[22px]"></i>
+            <span>อ่านหนังสือ</span>
+          </button>
+          <button type="button" data-tab="videos" class="nav-btn inline-flex items-center gap-2 rounded-xl border border-sky-300/25 bg-[#081c40]/75 px-4 py-2 text-base font-semibold text-blue-50 transition hover:border-sky-300/50 hover:bg-blue-800/70 sm:text-[17px]">
+            <i data-lucide="play-circle" class="h-5 w-5 sm:h-[22px] sm:w-[22px]"></i>
+            <span>ดูวิดีโอการสอน</span>
+          </button>
+          <button type="button" data-tab="settings" class="nav-btn inline-flex items-center gap-2 rounded-xl border border-sky-300/25 bg-[#081c40]/75 px-4 py-2 text-base font-semibold text-blue-50 transition hover:border-sky-300/50 hover:bg-blue-800/70 sm:text-[17px]">
+            <i data-lucide="database" class="h-5 w-5 sm:h-[22px] sm:w-[22px]"></i>
+            <span>สำรองข้อมูล</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-pane active space-y-6">
+      <!-- Empty state banner -->
+      <div id="empty-banner" class="glass-card hidden rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="space-y-1">
+            <h2 class="text-base font-semibold text-white">ยังไม่มีข้อมูลสถิติการเรียนในตอนนี้</h2>
+            <p class="text-sm text-blue-200/85">เริ่มบันทึกหน้าหนังสือที่อ่านหรือคลิปที่ดูได้ทันที หรือกดโหลดข้อมูลตัวอย่างเพื่อทดลองดูกราฟแท่งก่อนครับ</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-go-add-book" class="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-sky-400">
+              <i data-lucide="plus" class="h-4 w-4"></i>
+              <span>บันทึกหนังสือ</span>
+            </button>
+            <button type="button" id="btn-load-sample" class="inline-flex items-center gap-1.5 rounded-xl border border-blue-300/35 bg-blue-900/70 px-4 py-2 text-sm font-medium text-blue-50 transition hover:bg-blue-800">
+              <i data-lucide="sparkles" class="h-4 w-4"></i>
+              <span>โหลดข้อมูลตัวอย่าง</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-blue-200/85 sm:text-sm">อ่านหนังสือรวม</span>
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/20 text-sky-300">
+              <i data-lucide="book-open" class="h-4 w-4"></i>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="kpi-pages" class="text-2xl font-bold text-white sm:text-3xl">0</span>
+            <span class="text-xs text-blue-200/80">หน้า</span>
+          </div>
+          <p id="kpi-books-count" class="mt-1 text-xs text-sky-300/90">0 เล่ม · 0 ครั้ง</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-blue-200/85 sm:text-sm">เวลาอ่านรวม</span>
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-300">
+              <i data-lucide="clock" class="h-4 w-4"></i>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="kpi-read-time" class="text-2xl font-bold text-white sm:text-3xl">0</span>
+            <span class="text-xs text-blue-200/80">นาที</span>
+          </div>
+          <p id="kpi-read-hours" class="mt-1 text-xs text-indigo-200/90">0 ชั่วโมง 0 นาที</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-blue-200/85 sm:text-sm">เวลาดูวิดีโอรวม</span>
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/20 text-cyan-300">
+              <i data-lucide="video" class="h-4 w-4"></i>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="kpi-video-time" class="text-2xl font-bold text-white sm:text-3xl">0</span>
+            <span class="text-xs text-blue-200/80">นาที</span>
+          </div>
+          <p id="kpi-video-hours" class="mt-1 text-xs text-cyan-200/90">0 ชั่วโมง 0 นาที</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-blue-200/85 sm:text-sm">จำนวนครั้งที่ดูคลิป</span>
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400/20 text-amber-300">
+              <i data-lucide="repeat" class="h-4 w-4"></i>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="kpi-video-views" class="text-2xl font-bold text-white sm:text-3xl">0</span>
+            <span class="text-xs text-blue-200/80">ครั้ง</span>
+          </div>
+          <p id="kpi-instructors-count" class="mt-1 text-xs text-amber-200/90">0 อาจารย์ · 0 คลิป</p>
+        </div>
+      </div>
+
+      <!-- Bar Charts Grid -->
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <!-- Book Chart Card -->
+        <div class="glass-card rounded-2xl p-5">
+          <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 class="text-base font-semibold text-white">กราฟแท่งสถิติการอ่านหนังสือ</h2>
+              <p class="text-xs text-blue-200/75">เปรียบเทียบปริมาณการอ่านตามหนังสือหรือรายวัน</p>
+            </div>
+            <select id="book-chart-mode" class="glass-input rounded-lg px-3 py-1.5 text-xs font-medium sm:text-sm">
+              <option value="pages_by_book">แยกตามหนังสือ (หน้า)</option>
+              <option value="mins_by_book">แยกตามหนังสือ (นาที)</option>
+              <option value="pages_by_date">แยกตามวันที่ (หน้า)</option>
+            </select>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chart-books"></canvas>
+            <div id="chart-books-empty" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center text-blue-200/60">
+              <i data-lucide="bar-chart-2" class="mb-2 h-8 w-8 opacity-60"></i>
+              <p class="text-sm">ยังไม่มีข้อมูลการอ่านหนังสือ</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Video Chart Card -->
+        <div class="glass-card rounded-2xl p-5">
+          <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 class="text-base font-semibold text-white">กราฟแท่งสถิติการดูวิดีโอ</h2>
+              <p class="text-xs text-blue-200/75">เปรียบเทียบเวลาดูและจำนวนครั้งแยกตามอาจารย์หรือคลิป</p>
+            </div>
+            <select id="video-chart-mode" class="glass-input rounded-lg px-3 py-1.5 text-xs font-medium sm:text-sm">
+              <option value="mins_by_instructor">แยกตามอาจารย์ (นาที)</option>
+              <option value="views_by_instructor">แยกตามอาจารย์ (ครั้ง)</option>
+              <option value="views_by_clip">แยกตามคลิป (ครั้ง)</option>
+            </select>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chart-videos"></canvas>
+            <div id="chart-videos-empty" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center text-blue-200/60">
+              <i data-lucide="bar-chart-2" class="mb-2 h-8 w-8 opacity-60"></i>
+              <p class="text-sm">ยังไม่มีข้อมูลการดูวิดีโอ</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-base font-semibold text-white">บันทึกล่าสุด</h2>
+          <span class="text-xs text-blue-200/75">รวม 6 รายการล่าสุด</span>
+        </div>
+        <div id="recent-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: READING LOG -->
+    <section id="tab-books" class="tab-pane space-y-6">
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="mb-4 flex items-center justify-between">
+          <div>
+            <h2 id="book-form-title" class="text-lg font-semibold text-white">บันทึกการอ่านหนังสือ</h2>
+            <p class="text-xs text-blue-200/80">กรอกชื่อหนังสือ จำนวนหน้า วันที่ และเวลาเริ่ม–สิ้นสุด ระบบจะคำนวณนาทีให้อัตโนมัติ</p>
+          </div>
+          <button type="button" id="book-cancel-edit" class="hidden rounded-lg border border-blue-300/30 px-3 py-1.5 text-xs font-medium text-blue-100 hover:bg-blue-900">ยกเลิกการแก้ไข</button>
+        </div>
+        <form id="book-form" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
+          <input type="hidden" id="book-edit-id" value="" />
+          <div class="lg:col-span-2">
+            <label for="book-name" class="mb-1 block text-xs font-medium text-blue-100">ชื่อหนังสือ / เล่มไหน *</label>
+            <input id="book-name" list="book-name-list" required type="text" placeholder="เช่น กฎหมายอาญา ภาคทั่วไป เล่ม 1" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+            <datalist id="book-name-list"></datalist>
+          </div>
+          <div>
+            <label for="book-pages" class="mb-1 block text-xs font-medium text-blue-100">จำนวนหน้า *</label>
+            <input id="book-pages" required type="number" min="1" step="1" placeholder="เช่น 25" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="book-date" class="mb-1 block text-xs font-medium text-blue-100">วันที่อ่าน *</label>
+            <input id="book-date" required type="date" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="book-start" class="mb-1 block text-xs font-medium text-blue-100">เวลาเริ่ม *</label>
+            <input id="book-start" required type="time" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="book-end" class="mb-1 block text-xs font-medium text-blue-100">เวลาสิ้นสุด *</label>
+            <input id="book-end" required type="time" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-4">
+            <label for="book-note" class="mb-1 block text-xs font-medium text-blue-100">หมายเหตุ (เช่น หน้า 10–35 หรือหัวข้อที่อ่าน)</label>
+            <input id="book-note" type="text" placeholder="ไม่บังคับ" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div class="flex flex-col justify-end sm:col-span-2 lg:col-span-2">
+            <div class="flex items-center justify-between gap-3">
+              <span id="book-duration-preview" class="text-xs font-medium text-sky-300">ใช้เวลา: 0 นาที</span>
+              <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-blue-950/50 transition hover:from-sky-300 hover:to-blue-400">
+                <i data-lucide="save" class="h-4 w-4"></i>
+                <span id="book-submit-label">บันทึกการอ่าน</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h3 class="text-base font-semibold text-white">ประวัติการอ่านหนังสือ</h3>
+          <div class="flex flex-wrap gap-2">
+            <input id="book-search" type="search" placeholder="ค้นหาชื่อหนังสือหรือหมายเหตุ..." class="glass-input w-full rounded-xl px-3.5 py-1.5 text-sm sm:w-64" />
+          </div>
+        </div>
+        <div class="scrollbar-thin overflow-x-auto">
+          <table class="w-full min-w-[680px] text-left text-sm">
+            <thead>
+              <tr class="border-b border-blue-400/20 text-xs text-blue-200/80">
+                <th class="px-3 py-2.5 font-medium">วันที่</th>
+                <th class="px-3 py-2.5 font-medium">ชื่อหนังสือ</th>
+                <th class="px-3 py-2.5 font-medium text-right">จำนวนหน้า</th>
+                <th class="px-3 py-2.5 font-medium">ช่วงเวลา</th>
+                <th class="px-3 py-2.5 font-medium text-right">ใช้เวลา</th>
+                <th class="px-3 py-2.5 font-medium">หมายเหตุ</th>
+                <th class="px-3 py-2.5 font-medium text-right">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="book-table-body" class="divide-y divide-blue-400/10"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: VIDEO LOG -->
+    <section id="tab-videos" class="tab-pane space-y-6">
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="mb-4 flex items-center justify-between">
+          <div>
+            <h2 id="video-form-title" class="text-lg font-semibold text-white">บันทึกการดูวิดีโอการสอน</h2>
+            <p class="text-xs text-blue-200/80">กรอกชื่ออาจารย์ คลิปที่เท่าไหร่ จำนวนนาทีที่ดู และจำนวนครั้งที่ดูซ้ำ</p>
+          </div>
+          <button type="button" id="video-cancel-edit" class="hidden rounded-lg border border-blue-300/30 px-3 py-1.5 text-xs font-medium text-blue-100 hover:bg-blue-900">ยกเลิกการแก้ไข</button>
+        </div>
+        <form id="video-form" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
+          <input type="hidden" id="video-edit-id" value="" />
+          <div class="lg:col-span-2">
+            <label for="video-instructor" class="mb-1 block text-xs font-medium text-blue-100">อาจารย์ผู้สอน *</label>
+            <input id="video-instructor" list="instructor-list" required type="text" placeholder="เช่น อ.สมชาย" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+            <datalist id="instructor-list"></datalist>
+          </div>
+          <div class="lg:col-span-2">
+            <label for="video-clip" class="mb-1 block text-xs font-medium text-blue-100">คลิปที่เท่าไหร่ / ชื่อคลิป *</label>
+            <input id="video-clip" required type="text" placeholder="เช่น คลิปที่ 3 การสืบสวนเบื้องต้น" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="video-minutes" class="mb-1 block text-xs font-medium text-blue-100">ดูไปกี่นาที *</label>
+            <input id="video-minutes" required type="number" min="1" step="1" placeholder="เช่น 45" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="video-count" class="mb-1 block text-xs font-medium text-blue-100">ดูกี่ครั้ง *</label>
+            <input id="video-count" required type="number" min="1" step="1" value="1" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="video-date" class="mb-1 block text-xs font-medium text-blue-100">วันที่ดู *</label>
+            <input id="video-date" required type="date" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div class="sm:col-span-1 lg:col-span-3">
+            <label for="video-note" class="mb-1 block text-xs font-medium text-blue-100">หมายเหตุเพิ่มเติม</label>
+            <input id="video-note" type="text" placeholder="ไม่บังคับ เช่น ทบทวนก่อนสอบ" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div class="flex items-end justify-end sm:col-span-2 lg:col-span-2">
+            <button type="submit" class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-blue-950/50 transition hover:from-cyan-300 hover:to-sky-400 sm:w-auto">
+              <i data-lucide="save" class="h-4 w-4"></i>
+              <span id="video-submit-label">บันทึกวิดีโอ</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h3 class="text-base font-semibold text-white">ประวัติการดูวิดีโอการสอน</h3>
+          <input id="video-search" type="search" placeholder="ค้นหาชื่ออาจารย์หรือคลิป..." class="glass-input w-full rounded-xl px-3.5 py-1.5 text-sm sm:w-64" />
+        </div>
+        <div class="scrollbar-thin overflow-x-auto">
+          <table class="w-full min-w-[680px] text-left text-sm">
+            <thead>
+              <tr class="border-b border-blue-400/20 text-xs text-blue-200/80">
+                <th class="px-3 py-2.5 font-medium">วันที่</th>
+                <th class="px-3 py-2.5 font-medium">อาจารย์</th>
+                <th class="px-3 py-2.5 font-medium">คลิปที่ / ชื่อคลิป</th>
+                <th class="px-3 py-2.5 font-medium text-right">นาที</th>
+                <th class="px-3 py-2.5 font-medium text-center">จำนวนครั้ง</th>
+                <th class="px-3 py-2.5 font-medium">หมายเหตุ</th>
+                <th class="px-3 py-2.5 font-medium text-right">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="video-table-body" class="divide-y divide-blue-400/10"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BACKUP & FREE HOSTING -->
+    <section id="tab-settings" class="tab-pane space-y-6">
+      <!-- Google Sheets Cloud Sync Card -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+              <i data-lucide="sheet" class="h-5 w-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-semibold text-white">ซิงก์ข้อมูลกับ Google Sheets (ใช้ข้ามคอมกับมือถือ)</h2>
+              <p class="text-xs text-blue-200/80">นำ Web App URL จาก Google Apps Script (ไฟล์ Code.gs) มาวางเพื่อเชื่อมต่อฐานข้อมูลส่วนตัว</p>
+            </div>
+          </div>
+          <span id="sync-status-badge" class="inline-flex w-fit items-center gap-1.5 rounded-full border border-blue-300/25 bg-blue-950/70 px-3 py-1 text-xs font-medium text-blue-200">
+            <span class="h-2 w-2 rounded-full bg-slate-400"></span>
+            <span>ยังไม่ได้เชื่อมต่อ</span>
+          </span>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div class="lg:col-span-2">
+            <label for="sync-url" class="mb-1 block text-xs font-medium text-blue-100">Google Apps Script Web App URL (ลงท้ายด้วย /exec)</label>
+            <input id="sync-url" type="url" placeholder="https://script.google.com/macros/s/....../exec" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="sync-token" class="mb-1 block text-xs font-medium text-blue-100">รหัสลับซิงก์ (SECRET_TOKEN ถ้าตั้งไว้)</label>
+            <input id="sync-token" type="password" placeholder="เว้นว่างได้ถ้าไม่ได้ตั้ง" class="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-blue-100 sm:text-sm">
+            <input id="sync-auto" type="checkbox" class="h-4 w-4 rounded border-blue-400/40 bg-blue-950 text-sky-500 focus:ring-sky-400" />
+            <span>ซิงก์ขึ้น Google Sheets อัตโนมัติทุกครั้งที่เพิ่ม / แก้ไข / ลบ</span>
+          </label>
+          <p id="sync-last-time" class="text-xs text-blue-200/70">ซิงก์ล่าสุด: -</p>
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-2.5">
+          <button type="button" id="btn-save-sync" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400">
+            <i data-lucide="save" class="h-4 w-4"></i>
+            <span>บันทึกการตั้งค่า</span>
+          </button>
+          <button type="button" id="btn-sync-push" class="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-sky-400">
+            <i data-lucide="cloud-upload" class="h-4 w-4"></i>
+            <span>ส่งข้อมูลขึ้น Sheets</span>
+          </button>
+          <button type="button" id="btn-sync-pull" class="inline-flex items-center gap-1.5 rounded-xl border border-cyan-300/40 bg-cyan-950/60 px-4 py-2 text-sm font-medium text-cyan-100 transition hover:bg-cyan-900/70">
+            <i data-lucide="cloud-download" class="h-4 w-4"></i>
+            <span>ดึงข้อมูลจาก Sheets</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div class="glass-card rounded-2xl p-5 sm:p-6">
+          <h2 class="text-base font-semibold text-white">สำรองและกู้คืนข้อมูล</h2>
+          <p class="mt-1 text-xs text-blue-200/80">ข้อมูลทั้งหมดถูกเก็บไว้ในเบราว์เซอร์เครื่องนี้อัตโนมัติ (localStorage) สามารถส่งออกเป็นไฟล์เก็บไว้กันหายหรือย้ายไปเปิดเครื่องอื่นได้ครับ</p>
+          <div class="mt-4 flex flex-wrap gap-2.5">
+            <button type="button" id="btn-export-json" class="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-sky-400">
+              <i data-lucide="download" class="h-4 w-4"></i>
+              <span>สำรองข้อมูล (JSON)</span>
+            </button>
+            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-blue-300/35 bg-blue-900/70 px-4 py-2 text-sm font-medium text-blue-50 transition hover:bg-blue-800">
+              <i data-lucide="upload" class="h-4 w-4"></i>
+              <span>นำเข้าไฟล์ JSON</span>
+              <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
+            </label>
+            <button type="button" id="btn-export-csv-books" class="inline-flex items-center gap-1.5 rounded-xl border border-blue-300/30 bg-blue-950/70 px-4 py-2 text-sm font-medium text-blue-100 transition hover:bg-blue-900">
+              <i data-lucide="file-spreadsheet" class="h-4 w-4"></i>
+              <span>CSV หนังสือ</span>
+            </button>
+            <button type="button" id="btn-export-csv-videos" class="inline-flex items-center gap-1.5 rounded-xl border border-blue-300/30 bg-blue-950/70 px-4 py-2 text-sm font-medium text-blue-100 transition hover:bg-blue-900">
+              <i data-lucide="file-spreadsheet" class="h-4 w-4"></i>
+              <span>CSV วิดีโอ</span>
+            </button>
+          </div>
+          <div class="mt-6 border-t border-blue-400/20 pt-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-semibold text-rose-200">ล้างข้อมูลทั้งหมด</h3>
+                <p class="text-xs text-blue-200/75">ลบประวัติการอ่านหนังสือและดูวิดีโอทั้งหมดในเครื่องนี้</p>
+              </div>
+              <button type="button" id="btn-clear-all" class="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/40 bg-rose-500/20 px-3.5 py-2 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/35">
+                <i data-lucide="trash-2" class="h-4 w-4"></i>
+                <span>ล้างข้อมูล</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 sm:p-6">
+          <h2 class="text-base font-semibold text-white">วิธีเอาขึ้นเว็บฟรี (ใช้งานบนมือถือ/คอมได้ทุกที่)</h2>
+          <p class="mt-1 text-xs text-blue-200/80">ดาวน์โหลดไฟล์เว็บนี้ แล้วเปลี่ยนชื่อเป็น <code class="rounded bg-blue-950 px-1.5 py-0.5 text-sky-300">index.html</code> จากนั้นเลือกวิธีอัปโหลดฟรีด้านล่าง:</p>
+          <ol class="mt-4 space-y-3 text-sm text-blue-100/90">
+            <li class="rounded-xl bg-blue-950/55 p-3">
+              <p class="font-semibold text-sky-300">วิธีที่ 1: Netlify Drop (เร็วที่สุด ไม่ต้องใช้ Git)</p>
+              <p class="mt-0.5 text-xs text-blue-200/85">สร้างโฟลเดอร์เปล่า ใส่ไฟล์ <code class="text-sky-200">index.html</code> ข้างใน เข้าเว็บ app.netlify.com/drop แล้วลากโฟลเดอร์ไปวาง จะได้ลิงก์ HTTPS ฟรีทันที</p>
+            </li>
+            <li class="rounded-xl bg-blue-950/55 p-3">
+              <p class="font-semibold text-sky-300">วิธีที่ 2: GitHub Pages (ฟรีถาวร)</p>
+              <p class="mt-0.5 text-xs text-blue-200/85">สร้าง Repository ใหม่บน GitHub อัปโหลดไฟล์ <code class="text-sky-200">index.html</code> แล้วเปิด Settings → Pages → เลือก Branch <code class="text-sky-200">main</code> แล้วกด Save</p>
+            </li>
+          </ol>
+          <p class="mt-3 text-xs text-amber-200/90">หมายเหตุ: ข้อมูลบันทึกอยู่ในเครื่องที่เปิดใช้งาน (แต่ละเบราว์เซอร์แยกกัน) แนะนำให้กด "สำรองข้อมูล (JSON)" ไว้เป็นระยะครับ</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-sm rounded-2xl p-6">
+      <h3 id="confirm-title" class="text-base font-semibold text-white">ยืนยันการดำเนินการ</h3>
+      <p id="confirm-message" class="mt-2 text-sm text-blue-100/85"></p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" id="confirm-cancel" class="rounded-xl border border-blue-300/30 px-4 py-2 text-sm font-medium text-blue-100 hover:bg-blue-900">ยกเลิก</button>
+        <button type="button" id="confirm-ok" class="rounded-xl bg-rose-500 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-400">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-sky-300/35 bg-[#0b234d]/95 px-4 py-3 text-sm font-medium text-white shadow-xl backdrop-blur-md"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'ino_study_stats_v1';
+      const SYNC_KEY = 'ino_study_sync_v1';
+
+      let syncConfig = {
+        url: '',
+        token: '',
+        autoSync: true,
+        lastSyncAt: ''
+      };
+      let isSyncing = false;
+
+      let state = {
+        books: [],
+        videos: []
+      };
+
+      let booksChart = null;
+      let videosChart = null;
+      let confirmCallback = null;
+      let toastTimer = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.books) && Array.isArray(parsed.videos)) {
+              state = parsed;
+            }
+          }
+        } catch (err) {
+          console.warn('Could not read localStorage:', err);
+        }
+      }
+
+      function loadSyncConfig() {
+        try {
+          const raw = localStorage.getItem(SYNC_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              syncConfig = {
+                url: String(parsed.url || ''),
+                token: String(parsed.token || ''),
+                autoSync: parsed.autoSync !== false,
+                lastSyncAt: String(parsed.lastSyncAt || '')
+              };
+            }
+          }
+        } catch (err) {
+          console.warn('Could not read sync config:', err);
+        }
+      }
+
+      function saveSyncConfig() {
+        try {
+          localStorage.setItem(SYNC_KEY, JSON.stringify(syncConfig));
+        } catch (err) {
+          console.warn('Could not save sync config:', err);
+        }
+      }
+
+      function updateSyncUI(statusText, tone) {
+        const badge = document.getElementById('sync-status-badge');
+        const lastEl = document.getElementById('sync-last-time');
+        if (!badge || !lastEl) return;
+
+        let dotColor = 'bg-slate-400';
+        let classes = 'border-blue-300/25 bg-blue-950/70 text-blue-200';
+        let label = statusText || 'ยังไม่ได้เชื่อมต่อ';
+
+        if (!syncConfig.url) {
+          label = 'ยังไม่ได้เชื่อมต่อ';
+        } else if (tone === 'syncing') {
+          dotColor = 'bg-amber-300 animate-pulse';
+          classes = 'border-amber-400/40 bg-amber-950/60 text-amber-200';
+          label = statusText || 'กำลังซิงก์...';
+        } else if (tone === 'error') {
+          dotColor = 'bg-rose-400';
+          classes = 'border-rose-400/40 bg-rose-950/60 text-rose-200';
+          label = statusText || 'ซิงก์ไม่สำเร็จ';
+        } else {
+          dotColor = 'bg-emerald-400';
+          classes = 'border-emerald-400/40 bg-emerald-950/60 text-emerald-200';
+          label = statusText || 'เชื่อมต่อแล้ว';
+        }
+
+        badge.className = `inline-flex w-fit items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${classes}`;
+        badge.innerHTML = `<span class="h-2 w-2 rounded-full ${dotColor}"></span><span>${escapeHtml(label)}</span>`;
+
+        if (syncConfig.lastSyncAt) {
+          const d = new Date(syncConfig.lastSyncAt);
+          lastEl.textContent = Number.isNaN(d.getTime())
+            ? `ซิงก์ล่าสุด: ${syncConfig.lastSyncAt}`
+            : `ซิงก์ล่าสุด: ${d.toLocaleString('th-TH')}`;
+        } else {
+          lastEl.textContent = 'ซิงก์ล่าสุด: -';
+        }
+      }
+
+      async function pushToSheets(silent) {
+        if (!syncConfig.url || isSyncing) {
+          if (!silent && !syncConfig.url) showToast('กรุณาวาง Google Apps Script URL ก่อนครับ', true);
+          return;
+        }
+        isSyncing = true;
+        updateSyncUI('กำลังส่งข้อมูล...', 'syncing');
+        try {
+          const res = await fetch(syncConfig.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'sync_all',
+              token: syncConfig.token || '',
+              books: state.books,
+              videos: state.videos
+            })
+          });
+          const data = await res.json();
+          if (!data || !data.ok) {
+            throw new Error((data && data.error) || 'ไม่สามารถบันทึกข้อมูลลง Sheets ได้');
+          }
+          syncConfig.lastSyncAt = data.updatedAt || new Date().toISOString();
+          saveSyncConfig();
+          updateSyncUI('ซิงก์ล่าสุดเรียบร้อย', 'ok');
+          if (!silent) showToast('ส่งข้อมูลขึ้น Google Sheets สำเร็จแล้วครับ');
+        } catch (err) {
+          console.warn('Push sync error:', err);
+          updateSyncUI('ส่งข้อมูลไม่สำเร็จ', 'error');
+          if (!silent) showToast('ส่งข้อมูลขึ้น Google Sheets ไม่สำเร็จ กรุณาตรวจ URL หรือสิทธิ์ Deploy', true);
+        } finally {
+          isSyncing = false;
+        }
+      }
+
+      async function pullFromSheets(silent) {
+        if (!syncConfig.url || isSyncing) {
+          if (!silent && !syncConfig.url) showToast('กรุณาวาง Google Apps Script URL ก่อนครับ', true);
+          return;
+        }
+        isSyncing = true;
+        updateSyncUI('กำลังดึงข้อมูล...', 'syncing');
+        try {
+          const sep = syncConfig.url.includes('?') ? '&' : '?';
+          const url = syncConfig.url + sep + 'action=get' + (syncConfig.token ? '&token=' + encodeURIComponent(syncConfig.token) : '');
+          const res = await fetch(url, { method: 'GET' });
+          const data = await res.json();
+          if (!data || !data.ok) {
+            throw new Error((data && data.error) || 'ไม่สามารถดึงข้อมูลจาก Sheets ได้');
+          }
+          state.books = Array.isArray(data.books) ? data.books : [];
+          state.videos = Array.isArray(data.videos) ? data.videos : [];
+          saveState(true);
+          syncConfig.lastSyncAt = data.updatedAt || new Date().toISOString();
+          saveSyncConfig();
+          renderAll();
+          updateSyncUI('ดึงข้อมูลล่าสุดแล้ว', 'ok');
+          if (!silent) showToast(`ดึงข้อมูลสำเร็จ: หนังสือ ${state.books.length} รายการ · วิดีโอ ${state.videos.length} รายการ`);
+        } catch (err) {
+          console.warn('Pull sync error:', err);
+          updateSyncUI('ดึงข้อมูลไม่สำเร็จ', 'error');
+          if (!silent) showToast('ดึงข้อมูลจาก Google Sheets ไม่สำเร็จ กรุณาตรวจ URL หรือสิทธิ์ Deploy', true);
+        } finally {
+          isSyncing = false;
+        }
+      }
+
+      function saveState(skipAutoSync) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Could not save localStorage:', err);
+        }
+        if (!skipAutoSync && syncConfig.url && syncConfig.autoSync) {
+          pushToSheets(true);
+        }
+      }
+
+      function generateId(prefix) {
+        return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function formatThaiDate(iso) {
+        if (!iso) return '-';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+        const y = Number(parts[0]) + 543;
+        const m = Number(parts[1]) - 1;
+        const d = Number(parts[2]);
+        if (Number.isNaN(y) || Number.isNaN(m) || Number.isNaN(d) || !months[m]) return iso;
+        return `${d} ${months[m]} ${y}`;
+      }
+
+      function calcDurationMinutes(start, end) {
+        if (!start || !end) return 0;
+        const [sh, sm] = start.split(':').map(Number);
+        const [eh, em] = end.split(':').map(Number);
+        if ([sh, sm, eh, em].some((n) => Number.isNaN(n))) return 0;
+        let diff = (eh * 60 + em) - (sh * 60 + sm);
+        if (diff < 0) diff += 24 * 60;
+        return diff;
+      }
+
+      function formatHoursMinutes(totalMins) {
+        const h = Math.floor(totalMins / 60);
+        const m = totalMins % 60;
+        return `${h.toLocaleString('th-TH')} ชั่วโมง ${m.toLocaleString('th-TH')} นาที`;
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg, isError) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = 'fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border px-4 py-3 text-sm font-medium text-white shadow-xl backdrop-blur-md ' +
+          (isError ? 'border-rose-400/50 bg-rose-950/95' : 'border-sky-300/40 bg-[#0b234d]/95');
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 2800);
+      }
+
+      function openConfirm(title, message, onOk) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        confirmCallback = onOk;
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        document.querySelectorAll('.tab-pane').forEach((pane) => {
+          pane.classList.toggle('active', pane.id === 'tab-' + tabName);
+        });
+        if (tabName === 'dashboard') {
+          renderCharts();
+        }
+      }
+
+      function updateDatalists() {
+        const bookNames = [...new Set(state.books.map((b) => b.bookName).filter(Boolean))];
+        document.getElementById('book-name-list').innerHTML = bookNames
+          .map((n) => `<option value="${escapeHtml(n)}"></option>`)
+          .join('');
+
+        const instructors = [...new Set(state.videos.map((v) => v.instructor).filter(Boolean))];
+        document.getElementById('instructor-list').innerHTML = instructors
+          .map((n) => `<option value="${escapeHtml(n)}"></option>`)
+          .join('');
+      }
+
+      function updateKPIs() {
+        const totalPages = state.books.reduce((sum, b) => sum + (Number(b.pages) || 0), 0);
+        const totalReadMins = state.books.reduce((sum, b) => sum + (Number(b.durationMinutes) || 0), 0);
+        const uniqueBooks = new Set(state.books.map((b) => b.bookName)).size;
+
+        const totalVideoMins = state.videos.reduce((sum, v) => sum + (Number(v.minutes) || 0), 0);
+        const totalVideoViews = state.videos.reduce((sum, v) => sum + (Number(v.watchCount) || 0), 0);
+        const uniqueInstructors = new Set(state.videos.map((v) => v.instructor)).size;
+
+        document.getElementById('kpi-pages').textContent = totalPages.toLocaleString('th-TH');
+        document.getElementById('kpi-books-count').textContent = `${uniqueBooks} เล่ม · ${state.books.length} ครั้ง`;
+
+        document.getElementById('kpi-read-time').textContent = totalReadMins.toLocaleString('th-TH');
+        document.getElementById('kpi-read-hours').textContent = formatHoursMinutes(totalReadMins);
+
+        document.getElementById('kpi-video-time').textContent = totalVideoMins.toLocaleString('th-TH');
+        document.getElementById('kpi-video-hours').textContent = formatHoursMinutes(totalVideoMins);
+
+        document.getElementById('kpi-video-views').textContent = totalVideoViews.toLocaleString('th-TH');
+        document.getElementById('kpi-instructors-count').textContent = `${uniqueInstructors} อาจารย์ · ${state.videos.length} คลิป`;
+
+        const isEmpty = state.books.length === 0 && state.videos.length === 0;
+        document.getElementById('empty-banner').classList.toggle('hidden', !isEmpty);
+      }
+
+      function renderBooksTable() {
+        const query = (document.getElementById('book-search').value || '').trim().toLowerCase();
+        const filtered = state.books
+          .slice()
+          .sort((a, b) => (b.date + (b.startTime || '')).localeCompare(a.date + (a.startTime || '')))
+          .filter((b) => !query ||
+            b.bookName.toLowerCase().includes(query) ||
+            (b.note || '').toLowerCase().includes(query));
+
+        const tbody = document.getElementById('book-table-body');
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="px-3 py-8 text-center text-sm text-blue-200/60">ยังไม่มีรายการบันทึกการอ่านหนังสือ</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((b) => `
+          <tr class="transition hover:bg-blue-900/35">
+            <td class="whitespace-nowrap px-3 py-3 text-blue-100">${escapeHtml(formatThaiDate(b.date))}</td>
+            <td class="px-3 py-3 font-medium text-white">${escapeHtml(b.bookName)}</td>
+            <td class="whitespace-nowrap px-3 py-3 text-right font-semibold text-sky-300">${Number(b.pages).toLocaleString('th-TH')} หน้า</td>
+            <td class="whitespace-nowrap px-3 py-3 text-blue-100/90">${escapeHtml(b.startTime)} – ${escapeHtml(b.endTime)}</td>
+            <td class="whitespace-nowrap px-3 py-3 text-right text-indigo-200">${Number(b.durationMinutes).toLocaleString('th-TH')} นาที</td>
+            <td class="px-3 py-3 text-xs text-blue-200/80">${escapeHtml(b.note || '-')}</td>
+            <td class="whitespace-nowrap px-3 py-3 text-right">
+              <div class="inline-flex gap-1.5">
+                <button type="button" data-action="edit-book" data-id="${escapeHtml(b.id)}" class="rounded-lg border border-blue-300/25 px-2.5 py-1 text-xs text-blue-100 hover:bg-blue-800">แก้ไข</button>
+                <button type="button" data-action="delete-book" data-id="${escapeHtml(b.id)}" class="rounded-lg border border-rose-400/30 px-2.5 py-1 text-xs text-rose-200 hover:bg-rose-500/25">ลบ</button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      function renderVideosTable() {
+        const query = (document.getElementById('video-search').value || '').trim().toLowerCase();
+        const filtered = state.videos
+          .slice()
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+          .filter((v) => !query ||
+            v.instructor.toLowerCase().includes(query) ||
+            v.clipTitle.toLowerCase().includes(query) ||
+            (v.note || '').toLowerCase().includes(query));
+
+        const tbody = document.getElementById('video-table-body');
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="px-3 py-8 text-center text-sm text-blue-200/60">ยังไม่มีรายการบันทึกการดูวิดีโอ</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((v) => `
+          <tr class="transition hover:bg-blue-900/35">
+            <td class="whitespace-nowrap px-3 py-3 text-blue-100">${escapeHtml(formatThaiDate(v.date))}</td>
+            <td class="px-3 py-3 font-medium text-white">${escapeHtml(v.instructor)}</td>
+            <td class="px-3 py-3 text-cyan-100">${escapeHtml(v.clipTitle)}</td>
+            <td class="whitespace-nowrap px-3 py-3 text-right font-semibold text-cyan-300">${Number(v.minutes).toLocaleString('th-TH')} นาที</td>
+            <td class="whitespace-nowrap px-3 py-3 text-center">
+              <div class="inline-flex items-center gap-1.5">
+                <span class="rounded-full bg-amber-400/20 px-2.5 py-0.5 text-xs font-semibold text-amber-200">${Number(v.watchCount).toLocaleString('th-TH')} ครั้ง</span>
+                <button type="button" data-action="inc-video" data-id="${escapeHtml(v.id)}" title="เพิ่มจำนวนครั้งที่ดู +1" class="rounded-md bg-sky-500/25 px-1.5 py-0.5 text-xs font-bold text-sky-200 hover:bg-sky-500/45">+1</button>
+              </div>
+            </td>
+            <td class="px-3 py-3 text-xs text-blue-200/80">${escapeHtml(v.note || '-')}</td>
+            <td class="whitespace-nowrap px-3 py-3 text-right">
+              <div class="inline-flex gap-1.5">
+                <button type="button" data-action="edit-video" data-id="${escapeHtml(v.id)}" class="rounded-lg border border-blue-300/25 px-2.5 py-1 text-xs text-blue-100 hover:bg-blue-800">แก้ไข</button>
+                <button type="button" data-action="delete-video" data-id="${escapeHtml(v.id)}" class="rounded-lg border border-rose-400/30 px-2.5 py-1 text-xs text-rose-200 hover:bg-rose-500/25">ลบ</button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      function renderRecentActivity() {
+        const items = [
+          ...state.books.map((b) => ({
+            type: 'book',
+            date: b.date,
+            sortKey: b.date + 'T' + (b.startTime || '00:00'),
+            title: b.bookName,
+            detail: `${Number(b.pages).toLocaleString('th-TH')} หน้า · ${b.startTime}–${b.endTime} (${b.durationMinutes} นาที)`
+          })),
+          ...state.videos.map((v) => ({
+            type: 'video',
+            date: v.date,
+            sortKey: v.date + 'T23:59',
+            title: `${v.instructor} — ${v.clipTitle}`,
+            detail: `${Number(v.minutes).toLocaleString('th-TH')} นาที · ดู ${Number(v.watchCount).toLocaleString('th-TH')} ครั้ง`
+          }))
+        ].sort((a, b) => b.sortKey.localeCompare(a.sortKey)).slice(0, 6);
+
+        const el = document.getElementById('recent-list');
+        if (items.length === 0) {
+          el.innerHTML = `<p class="py-4 text-center text-sm text-blue-200/60">ยังไม่มีประวัติกิจกรรมล่าสุด</p>`;
+          return;
+        }
+
+        el.innerHTML = items.map((item) => {
+          const isBook = item.type === 'book';
+          const badgeClass = isBook ? 'bg-sky-500/20 text-sky-300' : 'bg-cyan-500/20 text-cyan-300';
+          const label = isBook ? 'อ่านหนังสือ' : 'ดูวิดีโอ';
+          return `
+            <div class="flex flex-col gap-1 rounded-xl border border-blue-400/15 bg-blue-950/45 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold ${badgeClass}">${label}</span>
+                <span class="truncate text-sm font-medium text-white">${escapeHtml(item.title)}</span>
+              </div>
+              <div class="flex shrink-0 items-center gap-3 text-xs text-blue-200/80">
+                <span>${escapeHtml(item.detail)}</span>
+                <span class="text-blue-300/60">${escapeHtml(formatThaiDate(item.date))}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function aggregateMap(entries, keyFn, valFn) {
+        const map = new Map();
+        entries.forEach((e) => {
+          const k = keyFn(e);
+          map.set(k, (map.get(k) || 0) + valFn(e));
+        });
+        return map;
+      }
+
+      function buildBarOptions(unitLabel) {
+        return {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(6, 19, 43, 0.95)',
+              titleColor: '#e0f2fe',
+              bodyColor: '#bae6fd',
+              borderColor: 'rgba(56, 189, 248, 0.45)',
+              borderWidth: 1,
+              callbacks: {
+                label: (ctx) => `${Number(ctx.parsed.y).toLocaleString('th-TH')} ${unitLabel}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#bfdbfe', font: { family: 'Sarabun, Inter, sans-serif', size: 12 } },
+              grid: { color: 'rgba(96, 165, 250, 0.08)' }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { color: '#bfdbfe', precision: 0, font: { family: 'Sarabun, Inter, sans-serif', size: 12 } },
+              grid: { color: 'rgba(96, 165, 250, 0.14)' }
+            }
+          }
+        };
+      }
+
+      function renderCharts() {
+        if (typeof Chart === 'undefined') return;
+
+        // 1) Books Chart
+        const bookMode = document.getElementById('book-chart-mode').value;
+        let bookMap = new Map();
+        let bookUnit = 'หน้า';
+        let bookColor = 'rgba(56, 189, 248, 0.85)';
+
+        if (bookMode === 'pages_by_book') {
+          bookMap = aggregateMap(state.books, (b) => b.bookName, (b) => Number(b.pages) || 0);
+          bookUnit = 'หน้า';
+          bookColor = 'rgba(56, 189, 248, 0.88)';
+        } else if (bookMode === 'mins_by_book') {
+          bookMap = aggregateMap(state.books, (b) => b.bookName, (b) => Number(b.durationMinutes) || 0);
+          bookUnit = 'นาที';
+          bookColor = 'rgba(129, 140, 248, 0.88)';
+        } else {
+          const sortedDates = state.books.slice().sort((a, b) => a.date.localeCompare(b.date));
+          bookMap = aggregateMap(sortedDates, (b) => formatThaiDate(b.date), (b) => Number(b.pages) || 0);
+          bookUnit = 'หน้า';
+          bookColor = 'rgba(34, 211, 238, 0.88)';
+        }
+
+        const bookLabels = Array.from(bookMap.keys());
+        const bookValues = Array.from(bookMap.values());
+        document.getElementById('chart-books-empty').classList.toggle('hidden', bookLabels.length > 0);
+
+        if (booksChart) booksChart.destroy();
+        const bCtx = document.getElementById('chart-books').getContext('2d');
+        booksChart = new Chart(bCtx, {
+          type: 'bar',
+          data: {
+            labels: bookLabels,
+            datasets: [{
+              data: bookValues,
+              backgroundColor: bookColor,
+              borderColor: 'rgba(186, 230, 253, 0.9)',
+              borderWidth: 1,
+              borderRadius: 8,
+              maxBarThickness: 48
+            }]
+          },
+          options: buildBarOptions(bookUnit)
+        });
+
+        // 2) Videos Chart
+        const videoMode = document.getElementById('video-chart-mode').value;
+        let videoMap = new Map();
+        let videoUnit = 'นาที';
+        let videoColor = 'rgba(34, 211, 238, 0.88)';
+
+        if (videoMode === 'mins_by_instructor') {
+          videoMap = aggregateMap(state.videos, (v) => v.instructor, (v) => Number(v.minutes) || 0);
+          videoUnit = 'นาที';
+          videoColor = 'rgba(34, 211, 238, 0.88)';
+        } else if (videoMode === 'views_by_instructor') {
+          videoMap = aggregateMap(state.videos, (v) => v.instructor, (v) => Number(v.watchCount) || 0);
+          videoUnit = 'ครั้ง';
+          videoColor = 'rgba(251, 191, 36, 0.88)';
+        } else {
+          videoMap = aggregateMap(state.videos, (v) => `${v.clipTitle} (${v.instructor})`, (v) => Number(v.watchCount) || 0);
+          videoUnit = 'ครั้ง';
+          videoColor = 'rgba(59, 130, 246, 0.9)';
+        }
+
+        const videoLabels = Array.from(videoMap.keys());
+        const videoValues = Array.from(videoMap.values());
+        document.getElementById('chart-videos-empty').classList.toggle('hidden', videoLabels.length > 0);
+
+        if (videosChart) videosChart.destroy();
+        const vCtx = document.getElementById('chart-videos').getContext('2d');
+        videosChart = new Chart(vCtx, {
+          type: 'bar',
+          data: {
+            labels: videoLabels,
+            datasets: [{
+              data: videoValues,
+              backgroundColor: videoColor,
+              borderColor: 'rgba(224, 242, 254, 0.85)',
+              borderWidth: 1,
+              borderRadius: 8,
+              maxBarThickness: 48
+            }]
+          },
+          options: buildBarOptions(videoUnit)
+        });
+      }
+
+      function renderAll() {
+        updateDatalists();
+        updateKPIs();
+        renderBooksTable();
+        renderVideosTable();
+        renderRecentActivity();
+        renderCharts();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+
+      function resetBookForm() {
+        document.getElementById('book-form').reset();
+        document.getElementById('book-edit-id').value = '';
+        document.getElementById('book-date').value = todayISO();
+        document.getElementById('book-start').value = '19:00';
+        document.getElementById('book-end').value = '20:30';
+        document.getElementById('book-form-title').textContent = 'บันทึกการอ่านหนังสือ';
+        document.getElementById('book-submit-label').textContent = 'บันทึกการอ่าน';
+        document.getElementById('book-cancel-edit').classList.add('hidden');
+        updateBookDurationPreview();
+      }
+
+      function resetVideoForm() {
+        document.getElementById('video-form').reset();
+        document.getElementById('video-edit-id').value = '';
+        document.getElementById('video-date').value = todayISO();
+        document.getElementById('video-count').value = '1';
+        document.getElementById('video-form-title').textContent = 'บันทึกการดูวิดีโอการสอน';
+        document.getElementById('video-submit-label').textContent = 'บันทึกวิดีโอ';
+        document.getElementById('video-cancel-edit').classList.add('hidden');
+      }
+
+      function updateBookDurationPreview() {
+        const start = document.getElementById('book-start').value;
+        const end = document.getElementById('book-end').value;
+        const mins = calcDurationMinutes(start, end);
+        document.getElementById('book-duration-preview').textContent = `ใช้เวลา: ${mins.toLocaleString('th-TH')} นาที (${formatHoursMinutes(mins)})`;
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function csvCell(val) {
+        const s = String(val == null ? '' : val);
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+
+      function loadSampleData() {
+        const t = todayISO();
+        const d1 = new Date(); d1.setDate(d1.getDate() - 1);
+        const d2 = new Date(); d2.setDate(d2.getDate() - 2);
+        const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+        state.books = [
+          { id: generateId('b'), bookName: 'กฎหมายอาญา ภาคทั่วไป', pages: 32, date: iso(d2), startTime: '19:00', endTime: '20:30', durationMinutes: 90, note: 'บทที่ 1-2' },
+          { id: generateId('b'), bookName: 'วิธีพิจารณาความอาญา', pages: 24, date: iso(d1), startTime: '20:00', endTime: '21:15', durationMinutes: 75, note: 'อำนาจสอบสวน' },
+          { id: generateId('b'), bookName: 'กฎหมายอาญา ภาคทั่วไป', pages: 18, date: t, startTime: '18:30', endTime: '19:30', durationMinutes: 60, note: 'ทบทวนมาตราสำคัญ' }
+        ];
+        state.videos = [
+          { id: generateId('v'), instructor: 'อ.สมชาย', clipTitle: 'คลิปที่ 1 หลักการสอบสวน', minutes: 45, watchCount: 2, date: iso(d2), note: 'ดูซ้ำก่อนทำแบบฝึกหัด' },
+          { id: generateId('v'), instructor: 'อ.วิภา', clipTitle: 'คลิปที่ 3 พยานหลักฐาน', minutes: 60, watchCount: 1, date: iso(d1), note: '' },
+          { id: generateId('v'), instructor: 'อ.สมชาย', clipTitle: 'คลิปที่ 2 สรุปคดีตัวอย่าง', minutes: 35, watchCount: 3, date: t, note: 'เน้นจุดออกสอบ' }
+        ];
+        saveState();
+        renderAll();
+        showToast('โหลดข้อมูลตัวอย่างเรียบร้อยแล้วครับ');
+      }
+
+      // Bind events
+      document.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        loadSyncConfig();
+        document.getElementById('sync-url').value = syncConfig.url;
+        document.getElementById('sync-token').value = syncConfig.token;
+        document.getElementById('sync-auto').checked = syncConfig.autoSync;
+        updateSyncUI();
+        resetBookForm();
+        resetVideoForm();
+        renderAll();
+
+        if (syncConfig.url && syncConfig.autoSync) {
+          pullFromSheets(true);
+        }
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.getElementById('btn-go-add-book').addEventListener('click', () => switchTab('books'));
+        document.getElementById('btn-load-sample').addEventListener('click', loadSampleData);
+
+        document.getElementById('book-start').addEventListener('input', updateBookDurationPreview);
+        document.getElementById('book-end').addEventListener('input', updateBookDurationPreview);
+        document.getElementById('book-chart-mode').addEventListener('change', renderCharts);
+        document.getElementById('video-chart-mode').addEventListener('change', renderCharts);
+        document.getElementById('book-search').addEventListener('input', renderBooksTable);
+        document.getElementById('video-search').addEventListener('input', renderVideosTable);
+
+        document.getElementById('book-cancel-edit').addEventListener('click', resetBookForm);
+        document.getElementById('video-cancel-edit').addEventListener('click', resetVideoForm);
+
+        document.getElementById('confirm-cancel').addEventListener('click', closeConfirm);
+        document.getElementById('confirm-ok').addEventListener('click', () => {
+          const cb = confirmCallback;
+          closeConfirm();
+          if (typeof cb === 'function') cb();
+        });
+
+        // Submit book form
+        document.getElementById('book-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('book-edit-id').value;
+          const bookName = document.getElementById('book-name').value.trim();
+          const pages = Number(document.getElementById('book-pages').value);
+          const date = document.getElementById('book-date').value;
+          const startTime = document.getElementById('book-start').value;
+          const endTime = document.getElementById('book-end').value;
+          const note = document.getElementById('book-note').value.trim();
+          const durationMinutes = calcDurationMinutes(startTime, endTime);
+
+          if (!bookName || !pages || pages < 1 || !date || !startTime || !endTime) {
+            showToast('กรุณากรอกข้อมูลการอ่านหนังสือให้ครบถ้วนครับ', true);
+            return;
+          }
+
+          if (editId) {
+            const idx = state.books.findIndex((b) => b.id === editId);
+            if (idx !== -1) {
+              state.books[idx] = { id: editId, bookName, pages, date, startTime, endTime, durationMinutes, note };
+              showToast('อัปเดตบันทึกการอ่านเรียบร้อยแล้ว');
+            }
+          } else {
+            state.books.push({ id: generateId('b'), bookName, pages, date, startTime, endTime, durationMinutes, note });
+            showToast('บันทึกการอ่านหนังสือเรียบร้อยแล้ว');
+          }
+
+          saveState();
+          resetBookForm();
+          renderAll();
+        });
+
+        // Submit video form
+        document.getElementById('video-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('video-edit-id').value;
+          const instructor = document.getElementById('video-instructor').value.trim();
+          const clipTitle = document.getElementById('video-clip').value.trim();
+          const minutes = Number(document.getElementById('video-minutes').value);
+          const watchCount = Number(document.getElementById('video-count').value);
+          const date = document.getElementById('video-date').value;
+          const note = document.getElementById('video-note').value.trim();
+
+          if (!instructor || !clipTitle || !minutes || minutes < 1 || !watchCount || watchCount < 1 || !date) {
+            showToast('กรุณากรอกข้อมูลการดูวิดีโอให้ครบถ้วนครับ', true);
+            return;
+          }
+
+          if (editId) {
+            const idx = state.videos.findIndex((v) => v.id === editId);
+            if (idx !== -1) {
+              state.videos[idx] = { id: editId, instructor, clipTitle, minutes, watchCount, date, note };
+              showToast('อัปเดตบันทึกวิดีโอเรียบร้อยแล้ว');
+            }
+          } else {
+            state.videos.push({ id: generateId('v'), instructor, clipTitle, minutes, watchCount, date, note });
+            showToast('บันทึกการดูวิดีโอเรียบร้อยแล้ว');
+          }
+
+          saveState();
+          resetVideoForm();
+          renderAll();
+        });
+
+        // Delegated actions for books table
+        document.getElementById('book-table-body').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const id = btn.dataset.id;
+          const action = btn.dataset.action;
+
+          if (action === 'edit-book') {
+            const item = state.books.find((b) => b.id === id);
+            if (!item) return;
+            document.getElementById('book-edit-id').value = item.id;
+            document.getElementById('book-name').value = item.bookName;
+            document.getElementById('book-pages').value = item.pages;
+            document.getElementById('book-date').value = item.date;
+            document.getElementById('book-start').value = item.startTime;
+            document.getElementById('book-end').value = item.endTime;
+            document.getElementById('book-note').value = item.note || '';
+            document.getElementById('book-form-title').textContent = 'แก้ไขบันทึกการอ่านหนังสือ';
+            document.getElementById('book-submit-label').textContent = 'บันทึกการแก้ไข';
+            document.getElementById('book-cancel-edit').classList.remove('hidden');
+            updateBookDurationPreview();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (action === 'delete-book') {
+            openConfirm('ลบรายการอ่านหนังสือ', 'ต้องการลบรายการนี้ใช่ไหมครับ?', () => {
+              state.books = state.books.filter((b) => b.id !== id);
+              saveState();
+              renderAll();
+              showToast('ลบรายการเรียบร้อยแล้ว');
+            });
+          }
+        });
+
+        // Delegated actions for videos table
+        document.getElementById('video-table-body').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const id = btn.dataset.id;
+          const action = btn.dataset.action;
+
+          if (action === 'inc-video') {
+            const item = state.videos.find((v) => v.id === id);
+            if (!item) return;
+            item.watchCount = (Number(item.watchCount) || 0) + 1;
+            saveState();
+            renderAll();
+            showToast(`เพิ่มจำนวนครั้งดู "${item.clipTitle}" เป็น ${item.watchCount} ครั้งแล้ว`);
+          } else if (action === 'edit-video') {
+            const item = state.videos.find((v) => v.id === id);
+            if (!item) return;
+            document.getElementById('video-edit-id').value = item.id;
+            document.getElementById('video-instructor').value = item.instructor;
+            document.getElementById('video-clip').value = item.clipTitle;
+            document.getElementById('video-minutes').value = item.minutes;
+            document.getElementById('video-count').value = item.watchCount;
+            document.getElementById('video-date').value = item.date;
+            document.getElementById('video-note').value = item.note || '';
+            document.getElementById('video-form-title').textContent = 'แก้ไขบันทึกการดูวิดีโอ';
+            document.getElementById('video-submit-label').textContent = 'บันทึกการแก้ไข';
+            document.getElementById('video-cancel-edit').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (action === 'delete-video') {
+            openConfirm('ลบรายการวิดีโอ', 'ต้องการลบรายการนี้ใช่ไหมครับ?', () => {
+              state.videos = state.videos.filter((v) => v.id !== id);
+              saveState();
+              renderAll();
+              showToast('ลบรายการเรียบร้อยแล้ว');
+            });
+          }
+        });
+
+        // Backup & Export
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+          const payload = JSON.stringify(state, null, 2);
+          downloadFile(`ino-study-backup-${todayISO()}.json`, payload, 'application/json');
+          showToast('ดาวน์โหลดไฟล์สำรอง JSON แล้วครับ');
+        });
+
+        document.getElementById('input-import-json').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (!parsed || !Array.isArray(parsed.books) || !Array.isArray(parsed.videos)) {
+                throw new Error('Invalid format');
+              }
+              state = parsed;
+              saveState();
+              renderAll();
+              showToast('นำเข้าข้อมูลสำเร็จแล้วครับ');
+            } catch (err) {
+              showToast('ไฟล์ JSON ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', true);
+            }
+            e.target.value = '';
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('btn-export-csv-books').addEventListener('click', () => {
+          const header = ['วันที่', 'ชื่อหนังสือ', 'จำนวนหน้า', 'เวลาเริ่ม', 'เวลาสิ้นสุด', 'นาทีรวม', 'หมายเหตุ'];
+          const rows = state.books.map((b) => [b.date, b.bookName, b.pages, b.startTime, b.endTime, b.durationMinutes, b.note || '']);
+          const csv = '\uFEFF' + [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
+          downloadFile(`ino-books-${todayISO()}.csv`, csv, 'text/csv;charset=utf-8;');
+          showToast('ส่งออกไฟล์ CSV หนังสือแล้วครับ');
+        });
+
+        document.getElementById('btn-export-csv-videos').addEventListener('click', () => {
+          const header = ['วันที่', 'อาจารย์', 'คลิปที่/ชื่อคลิป', 'นาที', 'จำนวนครั้ง', 'หมายเหตุ'];
+          const rows = state.videos.map((v) => [v.date, v.instructor, v.clipTitle, v.minutes, v.watchCount, v.note || '']);
+          const csv = '\uFEFF' + [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
+          downloadFile(`ino-videos-${todayISO()}.csv`, csv, 'text/csv;charset=utf-8;');
+          showToast('ส่งออกไฟล์ CSV วิดีโอแล้วครับ');
+        });
+
+        document.getElementById('btn-save-sync').addEventListener('click', () => {
+          const url = document.getElementById('sync-url').value.trim();
+          const token = document.getElementById('sync-token').value.trim();
+          const autoSync = document.getElementById('sync-auto').checked;
+          if (url && !url.startsWith('https://')) {
+            showToast('URL ต้องขึ้นต้นด้วย https:// ครับ', true);
+            return;
+          }
+          syncConfig.url = url;
+          syncConfig.token = token;
+          syncConfig.autoSync = autoSync;
+          saveSyncConfig();
+          updateSyncUI(url ? 'พร้อมซิงก์แล้ว' : 'ยังไม่ได้เชื่อมต่อ', url ? 'ok' : '');
+          showToast(url ? 'บันทึกการตั้งค่า Google Sheets เรียบร้อยแล้วครับ' : 'ยกเลิกการเชื่อมต่อ URL แล้ว');
+        });
+
+        document.getElementById('btn-sync-push').addEventListener('click', () => pushToSheets(false));
+        document.getElementById('btn-sync-pull').addEventListener('click', () => pullFromSheets(false));
+
+        document.getElementById('btn-clear-all').addEventListener('click', () => {
+          openConfirm('ล้างข้อมูลทั้งหมด', 'ข้อมูลการอ่านและวิดีโอทั้งหมดจะถูกลบถาวร ยืนยันหรือไม่ครับ?', () => {
+            state = { books: [], videos: [] };
+            saveState();
+            renderAll();
+            showToast('ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว');
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

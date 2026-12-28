@@ -1,0 +1,19 @@
+{
+  "name": "สถิติอ่านหนังสือของอิโน",
+  "short_name": "สถิติอ่านอิโน",
+  "description": "แอปบันทึกและซิงก์สถิติการอ่านหนังสือและดูวิดีโอการสอนของอิโน",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#030b1c",
+  "theme_color": "#061838",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
